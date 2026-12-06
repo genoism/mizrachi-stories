@@ -570,9 +570,13 @@
 
     function sourceTitle(story) {
       if (storySource(story) === "email") return "Emailed";
-      const title = String(story.video_title || story.post_title || "").trim();
+      let title = String(story.video_title || story.post_title || "").trim();
+      if (title.startsWith("Please share this page with your friends")) title = "";
       if (title) return title;
-      if (storySource(story) === "facebook") return "Facebook post";
+      if (storySource(story) === "facebook") {
+        const typ = String(story.post_type || "").toLowerCase();
+        return typ === "video" || typ === "reel" ? "Facebook video" : "Facebook post";
+      }
       return "";
     }
 
