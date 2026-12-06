@@ -301,7 +301,7 @@
       white-space: nowrap;
       flex: 0 0 auto;
     }
-    .meta a.video {
+    .meta .video {
       flex: 1 1 auto;
       min-width: 0;
       overflow: hidden;
@@ -309,6 +309,8 @@
       white-space: nowrap;
       font-style: italic;
       color: var(--accent);
+    }
+    .meta a.video {
       text-decoration: underline;
       text-decoration-color: var(--accent-underline);
       text-underline-offset: 0.18em;
@@ -438,7 +440,7 @@
       }
       .meta .author { grid-area: author; }
       .meta .date { grid-area: date; }
-      .meta a.video { grid-area: title; }
+      .meta .video { grid-area: title; }
       .meta .like-btn { grid-area: like; margin-left: 0; align-self: baseline; }
     }
     @media (max-width: 400px) {
@@ -524,9 +526,10 @@
     const LS_LIKED = "mizrachi-stories-liked-v1";
     const SOURCE_ICONS = {
       youtube: '<svg viewBox="0 0 28 20" fill="currentColor"><path d="M27.4 3.1A3.5 3.5 0 0 0 25 .6C22.8 0 14 0 14 0S5.2 0 3 .6A3.5 3.5 0 0 0 .6 3.1C0 5.3 0 10 0 10s0 4.7.6 6.9A3.5 3.5 0 0 0 3 19.4c2.2.6 11 .6 11 .6s8.8 0 11-.6a3.5 3.5 0 0 0 2.4-2.5c.6-2.2.6-6.9.6-6.9s0-4.7-.6-6.9z"/><path d="M11.2 14.3 18.5 10l-7.3-4.3z" fill="var(--card)"/></svg>',
-      facebook: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M22.675 0H1.325C.593 0 0 .593 0 1.325v21.351C0 23.407.593 24 1.325 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.73 0 1.323-.593 1.323-1.325V1.325C24 .593 23.407 0 22.675 0z"/></svg>'
+      facebook: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M22.675 0H1.325C.593 0 0 .593 0 1.325v21.351C0 23.407.593 24 1.325 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.73 0 1.323-.593 1.323-1.325V1.325C24 .593 23.407 0 22.675 0z"/></svg>',
+      email: '<svg viewBox="0 0 24 16" fill="currentColor"><path d="M1.5 0A1.5 1.5 0 0 0 0 1.5v13A1.5 1.5 0 0 0 1.5 16h21a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 22.5 0h-21zm.85 1.5h19.3L12 8.15 2.35 1.5zM1.5 2.7l9.66 6.66a1.5 1.5 0 0 0 1.68 0L22.5 2.7V14.5h-21V2.7z"/></svg>'
     };
-    const SOURCE_NAMES = { youtube: "YouTube", instagram: "Instagram", facebook: "Facebook" };
+    const SOURCE_NAMES = { youtube: "YouTube", instagram: "Instagram", facebook: "Facebook", email: "Emailed" };
     const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.1 20.3s-7.2-4.5-9.6-8.6C.6 8.8 1.2 5.1 4.4 3.6c2.3-1.1 5-.4 6.5 1.8 1.5-2.2 4.2-2.9 6.5-1.8 3.2 1.5 3.8 5.2 1.9 8.1-2.4 4.1-9.6 8.6-9.6 8.6z"/></svg>';
 
     const PAGE_SIZE = 10;
@@ -566,6 +569,7 @@
     }
 
     function sourceTitle(story) {
+      if (storySource(story) === "email") return "Emailed";
       const title = String(story.video_title || story.post_title || "").trim();
       if (title) return title;
       if (storySource(story) === "facebook") return "Facebook post";
@@ -573,6 +577,11 @@
     }
 
     function commentId(story) {
+      if (storySource(story) === "email") {
+        const sid = String(story.story_id || story.comment_id || "").trim();
+        if (!sid) return "";
+        return sid.startsWith("email-") ? sid : "email-" + sid;
+      }
       const raw = String(story.comment_id || "").trim();
       if (raw) {
         if (storySource(story) === "facebook") {
@@ -858,7 +867,7 @@
       meta.className = "meta";
       const author = document.createElement("span");
       author.className = "author";
-      author.textContent = s.author || "";
+      author.textContent = storySource(s) === "email" ? "Submitted anonymously" : (s.author || "");
       meta.appendChild(author);
       if (s.date) {
         const date = document.createElement("span");
@@ -868,13 +877,27 @@
       }
       const title = sourceTitle(s);
       const href = storyLink(s);
-      if (title && href) {
+      const src = storySource(s);
+      if (src === "email" && title) {
+        const video = document.createElement("span");
+        video.className = "video";
+        const iconSvg = SOURCE_ICONS[src];
+        if (iconSvg) {
+          const icon = document.createElement("span");
+          icon.className = "src-icon src-" + src;
+          icon.setAttribute("aria-hidden", "true");
+          icon.innerHTML = iconSvg;
+          video.appendChild(icon);
+        }
+        video.appendChild(document.createTextNode(title));
+        video.setAttribute("aria-label", "Emailed");
+        meta.appendChild(video);
+      } else if (title && href) {
         const video = document.createElement("a");
         video.className = "video";
         video.href = href;
         video.target = "_blank";
         video.rel = "noopener noreferrer";
-        const src = storySource(s);
         const iconSvg = SOURCE_ICONS[src];
         if (iconSvg) {
           const icon = document.createElement("span");
