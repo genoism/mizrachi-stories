@@ -1,8 +1,8 @@
 # From Darkness to Light: Lives Changed by Rabbi Yosef Mizrachi
 
-A public, independent collection of first-person stories found in public comments on [Rabbi Yosef Mizrachi’s YouTube channel](https://www.youtube.com/@RabbiYosefMizrachi/videos) and [Facebook page](https://www.facebook.com/RabbiYosefMizrachi).
+A public, independent collection of first-person stories found in public comments on [Rabbi Yosef Mizrachi’s YouTube channel](https://www.youtube.com/@RabbiYosefMizrachi/videos) and [Facebook page](https://www.facebook.com/RabbiYosefMizrachi), and from stories people emailed.
 
-This site is **not affiliated** with the channel or page, Rabbi Yosef Mizrachi, or Divine Information. The quotes are public comments, collected independently.
+This site is **not affiliated** with the channel or page, Rabbi Yosef Mizrachi, or Divine Information. The quotes are public comments and anonymously submitted emails, collected independently.
 
 ## Inclusion rule
 
