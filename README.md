@@ -21,7 +21,6 @@ A comment that credits him with an awakening (“you opened my eyes”) and also
 
 Non-English stories are translated into English in `text`, with `original_text`, `translated`, and `language` filled in so the page can mark them as translated and offer the original wording. Displayed English text is lightly cleaned for readability (sentence case, no emotes, punctuation and spacing, and obvious spelling only). The exact original comment is stored in `raw_text`. For translations, `original_text` stays in the source language and only the displayed English is cleaned.
 
-Visitor likes are stored on [Count API](https://countapi.mileshilliard.com/) under keys beginning with `genoism-mizrachi-stories-like-`. The counts are public: anyone who knows a key can increment it.
 
 ## Local preview
 

@@ -29,7 +29,6 @@
       --rule: #e2d6c6;
       --accent: #8b4a2f;
       --accent-soft: #f0e0d4;
-      --heart: #9b3d3d;
       --shadow: 0 1px 2px rgba(60, 40, 20, 0.04), 0 10px 28px rgba(60, 40, 20, 0.06);
       --glow: #fffdf8;
       --controls-bg: rgba(247, 241, 230, 0.97);
@@ -48,7 +47,6 @@
       --rule: #3a3c38;
       --accent: #c9b48a;
       --accent-soft: rgba(201, 180, 138, 0.2);
-      --heart: #c98a7a;
       --shadow: 0 1px 2px rgba(0, 0, 0, 0.28), 0 10px 28px rgba(0, 0, 0, 0.32);
       --glow: #232522;
       --controls-bg: rgba(28, 29, 27, 0.97);
@@ -68,7 +66,6 @@
         --rule: #3a3c38;
         --accent: #c9b48a;
         --accent-soft: rgba(201, 180, 138, 0.2);
-        --heart: #c98a7a;
         --shadow: 0 1px 2px rgba(0, 0, 0, 0.28), 0 10px 28px rgba(0, 0, 0, 0.32);
         --glow: #232522;
         --controls-bg: rgba(28, 29, 27, 0.97);
@@ -251,7 +248,7 @@
       text-underline-offset: 0.18em;
     }
     .orig-toggle:hover, .expand-btn:hover { color: var(--ink); }
-    .orig-toggle:focus-visible, .expand-btn:focus-visible, .like-btn:focus-visible, .meta a.video:focus-visible, .tabs button:focus-visible, .share a:focus-visible, .theme-toggle:focus-visible {
+    .orig-toggle:focus-visible, .expand-btn:focus-visible, .meta a.video:focus-visible, .tabs button:focus-visible, .share a:focus-visible, .theme-toggle:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 3px;
     }
@@ -333,48 +330,6 @@
     .meta a.video:hover {
       text-decoration-color: var(--accent);
     }
-    .meta .like-btn {
-      flex: 0 0 auto;
-      margin-left: auto;
-      align-self: baseline;
-    }
-    .like-btn {
-      appearance: none;
-      border: 0;
-      background: none;
-      position: relative;
-      display: inline-flex;
-      align-items: baseline;
-      min-height: 1em;
-      padding: 0 0 0 1.3em;
-      font-family: inherit;
-      font-size: inherit;
-      font-weight: 500;
-      line-height: inherit;
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .like-btn svg {
-      position: absolute;
-      left: 0;
-      top: 50%;
-      width: 1em;
-      height: 1em;
-      transform: translateY(-50%);
-      fill: none;
-      stroke: var(--heart);
-      stroke-width: 1.7;
-      stroke-linejoin: round;
-      transition: fill 0.15s, transform 0.15s;
-      pointer-events: none;
-    }
-    .like-btn[aria-pressed="true"] svg {
-      fill: var(--heart);
-      stroke: var(--heart);
-    }
-    .like-btn:hover svg { transform: translateY(-50%) scale(1.06); }
-    .like-btn.is-busy { cursor: default; opacity: 0.7; }
-    .like-btn .like-count { min-width: 0.8em; }
     .empty, .error {
       text-align: center;
       color: var(--muted);
@@ -430,10 +385,10 @@
     @media (max-width: 640px) {
       .meta {
         display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-columns: auto minmax(0, 1fr);
         grid-template-areas:
-          "author title like"
-          ".      date  .";
+          "author title"
+          ".      date";
         align-items: baseline;
         column-gap: 0.75rem;
         row-gap: 0.15rem;
@@ -441,7 +396,6 @@
       .meta .author { grid-area: author; }
       .meta .date { grid-area: date; }
       .meta .video { grid-area: title; }
-      .meta .like-btn { grid-area: like; margin-left: 0; align-self: baseline; }
     }
     @media (max-width: 400px) {
       .meta {
@@ -449,8 +403,7 @@
         grid-template-areas:
           "author"
           "title"
-          "date"
-          "like";
+          "date";
         row-gap: 0.25rem;
       }
       .meta .author {
@@ -458,7 +411,6 @@
         overflow: hidden;
         text-overflow: ellipsis;
       }
-      .meta .like-btn { justify-self: start; }
     }
     @media (max-width: 560px) {
       .wrap { width: calc(100% - 28px); padding-top: 3rem; }
@@ -493,7 +445,6 @@
       <div class="tabs" role="tablist" aria-label="Sort stories">
         <button type="button" role="tab" data-sort="random" aria-selected="true">Random</button>
         <button type="button" role="tab" data-sort="newest" aria-selected="false">Newest</button>
-        <button type="button" role="tab" data-sort="liked" aria-selected="false">Most liked</button>
       </div>
       <div class="search">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke-width="2"/><path d="M20 20l-3.2-3.2" stroke-width="2" stroke-linecap="round"/></svg>
@@ -521,16 +472,12 @@
     const cardsEl = document.getElementById("cards");
     const countEl = document.getElementById("count");
     const searchEl = document.getElementById("q");
-    const LIKE_API = "https://countapi.mileshilliard.com/api/v1";
-    const LIKE_PREFIX = "genoism-mizrachi-stories-like-";
-    const LS_LIKED = "mizrachi-stories-liked-v1";
     const SOURCE_ICONS = {
       youtube: '<svg viewBox="0 0 28 20" fill="currentColor"><path d="M27.4 3.1A3.5 3.5 0 0 0 25 .6C22.8 0 14 0 14 0S5.2 0 3 .6A3.5 3.5 0 0 0 .6 3.1C0 5.3 0 10 0 10s0 4.7.6 6.9A3.5 3.5 0 0 0 3 19.4c2.2.6 11 .6 11 .6s8.8 0 11-.6a3.5 3.5 0 0 0 2.4-2.5c.6-2.2.6-6.9.6-6.9s0-4.7-.6-6.9z"/><path d="M11.2 14.3 18.5 10l-7.3-4.3z" fill="var(--card)"/></svg>',
       facebook: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M22.675 0H1.325C.593 0 0 .593 0 1.325v21.351C0 23.407.593 24 1.325 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.73 0 1.323-.593 1.323-1.325V1.325C24 .593 23.407 0 22.675 0z"/></svg>',
       email: '<svg viewBox="0 0 24 16" fill="currentColor"><path d="M1.5 0A1.5 1.5 0 0 0 0 1.5v13A1.5 1.5 0 0 0 1.5 16h21a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 22.5 0h-21zm.85 1.5h19.3L12 8.15 2.35 1.5zM1.5 2.7l9.66 6.66a1.5 1.5 0 0 0 1.68 0L22.5 2.7V14.5h-21V2.7z"/></svg>'
     };
     const SOURCE_NAMES = { youtube: "YouTube", instagram: "Instagram", facebook: "Facebook", email: "Emailed" };
-    const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.1 20.3s-7.2-4.5-9.6-8.6C.6 8.8 1.2 5.1 4.4 3.6c2.3-1.1 5-.4 6.5 1.8 1.5-2.2 4.2-2.9 6.5-1.8 3.2 1.5 3.8 5.2 1.9 8.1-2.4 4.1-9.6 8.6-9.6 8.6z"/></svg>';
 
     const PAGE_SIZE = 10;
     const sentinelEl = document.getElementById("infinite-sentinel");
@@ -539,9 +486,6 @@
     let sortMode = "random";
     let shownCount = 0;
     const randomRank = new Map();
-    const likeCounts = Object.create(null);
-    let likesReady = false;
-    let likesFailed = false;
 
     function escapeHtml(s) {
       return String(s ?? "")
@@ -603,95 +547,6 @@
       } catch {
         return "";
       }
-    }
-
-    function likedSet() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(LS_LIKED) || "[]");
-        return new Set(Array.isArray(raw) ? raw : []);
-      } catch {
-        return new Set();
-      }
-    }
-
-    function saveLiked(set) {
-      try {
-        localStorage.setItem(LS_LIKED, JSON.stringify([...set]));
-      } catch (_) {}
-    }
-
-    function likeUrl(kind, id) {
-      return `${LIKE_API}/${kind}/${encodeURIComponent(LIKE_PREFIX + id)}`;
-    }
-
-    const LIKE_CONCURRENCY = 4;
-    const likeWaiters = [];
-    const likeGetInflight = new Map();
-    let likeActive = 0;
-
-    function enqueueLike(fn, urgent) {
-      return new Promise((resolve, reject) => {
-        const item = { fn, resolve, reject };
-        if (urgent) likeWaiters.unshift(item);
-        else likeWaiters.push(item);
-        pumpLikeQueue();
-      });
-    }
-
-    function pumpLikeQueue() {
-      while (likeActive < LIKE_CONCURRENCY && likeWaiters.length) {
-        const { fn, resolve, reject } = likeWaiters.shift();
-        likeActive += 1;
-        Promise.resolve()
-          .then(fn)
-          .then(resolve, reject)
-          .finally(() => {
-            likeActive -= 1;
-            pumpLikeQueue();
-          });
-      }
-    }
-
-    async function fetchLikeOnce(kind, id) {
-      let lastErr;
-      for (let attempt = 0; attempt < 3; attempt++) {
-        if (attempt) {
-          await new Promise((resolve) => setTimeout(resolve, 400 * attempt));
-        }
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 8000);
-        try {
-          const res = await fetch(likeUrl(kind, id), { signal: ctrl.signal });
-          if (res.status === 404) return 0;
-          if (res.status === 429 || res.status === 503) {
-            lastErr = new Error("like api " + res.status);
-            continue;
-          }
-          if (!res.ok) throw new Error("like api " + res.status);
-          const data = await res.json();
-          const n = Number(data.value);
-          return Number.isFinite(n) ? n : 0;
-        } catch (err) {
-          lastErr = err;
-          break;
-        } finally {
-          clearTimeout(timer);
-        }
-      }
-      throw lastErr || new Error("like api failed");
-    }
-
-    function fetchLike(kind, id, urgent) {
-      if (kind === "get") {
-        const pending = likeGetInflight.get(id);
-        if (pending) return pending;
-        const p = enqueueLike(() => fetchLikeOnce(kind, id), urgent).finally(() => {
-          likeGetInflight.delete(id);
-        });
-        likeGetInflight.set(id, p);
-        return p;
-      }
-      return enqueueLike(() => fetchLikeOnce(kind, id), urgent);
     }
 
     function visible() {
@@ -760,35 +615,8 @@
         });
         return list;
       }
-      if (sortMode === "liked" && likesReady && !likesFailed) {
-        list.sort((a, b) => {
-          const ca = likeCounts[commentId(a)] || 0;
-          const cb = likeCounts[commentId(b)] || 0;
-          if (cb !== ca) return cb - ca;
-          return dateKey(b) - dateKey(a);
-        });
-        return list;
-      }
       list.sort((a, b) => dateKey(b) - dateKey(a));
       return list;
-    }
-
-    function loadLikeCounts() {
-      const ids = stories.map(commentId).filter(Boolean);
-      if (!ids.length) {
-        likesReady = true;
-        likesFailed = false;
-        return;
-      }
-      Promise.allSettled(ids.map((id) => fetchLike("get", id).then((n) => {
-        likeCounts[id] = n;
-        return n;
-      }))).then((results) => {
-        const ok = results.some((r) => r.status === "fulfilled");
-        likesReady = ok;
-        likesFailed = !ok;
-        if (sortMode === "liked") render();
-      });
     }
 
     function displayText(story, showingOriginal) {
@@ -834,8 +662,6 @@
     }
 
     function buildCard(s) {
-      const id = commentId(s);
-      const already = likedSet();
       const article = document.createElement("article");
       article.className = "card";
 
@@ -915,17 +741,6 @@
         meta.appendChild(video);
       }
 
-      const likeBtn = document.createElement("button");
-      likeBtn.type = "button";
-      likeBtn.className = "like-btn";
-      likeBtn.innerHTML = HEART + '<span class="like-count"></span>';
-      const liked = Boolean(id && already.has(id));
-      likeBtn.setAttribute("aria-pressed", liked ? "true" : "false");
-      likeBtn.setAttribute("aria-label", liked ? "Liked" : "Like this story");
-      if (liked) likeBtn.title = "You already liked this in this browser";
-      const countSpan = likeBtn.querySelector(".like-count");
-      meta.appendChild(likeBtn);
-
       article.appendChild(meta);
 
       expand.addEventListener("click", () => {
@@ -945,40 +760,6 @@
           setQuoteText(quote, displayText(s, next));
           requestAnimationFrame(() => measureClamp(quote, expand));
         });
-      }
-
-      likeBtn.addEventListener("click", async () => {
-        if (!id || likeBtn.getAttribute("aria-pressed") === "true" || likeBtn.classList.contains("is-busy")) {
-          return;
-        }
-        likeBtn.classList.add("is-busy");
-        try {
-          const value = await fetchLike("hit", id, true);
-          likeCounts[id] = value;
-          countSpan.textContent = String(value);
-          const set = likedSet();
-          set.add(id);
-          saveLiked(set);
-          likeBtn.setAttribute("aria-pressed", "true");
-          likeBtn.setAttribute("aria-label", "Liked");
-          likeBtn.title = "You already liked this in this browser";
-        } catch (_) {
-          // API down: leave the button available to try again; don't store a like.
-        } finally {
-          likeBtn.classList.remove("is-busy");
-        }
-      });
-
-      countSpan.textContent = (id && Object.prototype.hasOwnProperty.call(likeCounts, id))
-        ? String(likeCounts[id])
-        : "0";
-      if (id && !Object.prototype.hasOwnProperty.call(likeCounts, id)) {
-        fetchLike("get", id)
-          .then((value) => {
-            likeCounts[id] = value;
-            countSpan.textContent = String(value);
-          })
-          .catch(() => { /* keep the 0 if the API is down */ });
       }
 
       return article;
@@ -1057,7 +838,6 @@
           b.setAttribute("aria-selected", b === btn ? "true" : "false");
         });
         if (sortMode === "random") assignRandomOrder();
-        if (sortMode === "liked") loadLikeCounts();
         render();
       });
     });
