@@ -149,10 +149,10 @@
     }
     .tabs {
       display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
+      flex-wrap: nowrap;
+      justify-content: flex-start;
       gap: 0.45rem;
-      flex: 1 0 100%;
+      flex: 0 0 auto;
     }
     .tabs button {
       appearance: none;
@@ -176,9 +176,8 @@
     }
     .search {
       position: relative;
-      flex: 1 1 14rem;
-      min-width: min(14rem, 100%);
-      max-width: 420px;
+      flex: 1 1 8rem;
+      min-width: 0;
     }
     .search input {
       width: 100%;
@@ -415,7 +414,8 @@
     @media (max-width: 560px) {
       .wrap { width: calc(100% - 28px); padding-top: 3rem; }
       article.card { padding: 1.25rem 1.15rem 1.1rem; border-radius: 14px; }
-      .tabs { justify-content: flex-start; }
+      .controls { gap: 0.45rem 0.6rem; }
+      .count { flex: 1 0 100%; text-align: left; }
       .tabs button { font-size: 0.75rem; padding: 0.38rem 0.7rem; }
     }
 
@@ -442,13 +442,13 @@
     </header>
 
     <div class="controls">
-      <div class="tabs" role="tablist" aria-label="Sort stories">
-        <button type="button" role="tab" data-sort="random" aria-selected="true">Random</button>
-        <button type="button" role="tab" data-sort="newest" aria-selected="false">Newest</button>
-      </div>
       <div class="search">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke-width="2"/><path d="M20 20l-3.2-3.2" stroke-width="2" stroke-linecap="round"/></svg>
         <input type="search" id="q" placeholder="Search stories, video or post titles" aria-label="Search stories, video or post titles">
+      </div>
+      <div class="tabs" role="tablist" aria-label="Sort stories">
+        <button type="button" role="tab" data-sort="random" aria-selected="true">Random</button>
+        <button type="button" role="tab" data-sort="newest" aria-selected="false">Newest</button>
       </div>
       <p class="count" id="count"></p>
     </div>
